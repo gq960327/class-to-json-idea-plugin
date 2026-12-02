@@ -2,12 +2,16 @@ package com.dxznjy.imsadmin.tojson;
 
 import com.intellij.openapi.progress.EmptyProgressIndicator;
 import com.intellij.psi.PsiClass;
-import com.intellij.testFramework.fixtures.BasePlatformTestCase;
-import com.intellij.testFramework.fixtures.JavaCodeInsightTestFixture;
+import com.intellij.testFramework.fixtures.JavaCodeInsightFixtureTestCase;
 
-public class JavaClassJsonConverterTest extends BasePlatformTestCase {
+public class JavaClassJsonConverterTest extends JavaCodeInsightFixtureTestCase {
+    @Override
+    protected void tuneFixture(com.intellij.testFramework.builders.JavaModuleFixtureBuilder<?> moduleBuilder) {
+        moduleBuilder.addJdk(System.getProperty("java.home"));
+    }
+
     private PsiClass addClass(String source) {
-        return ((JavaCodeInsightTestFixture) myFixture).addClass(source);
+        return myFixture.addClass(source);
     }
     public void testExampleAndDetailedFormatsWithInheritanceAndMetadata() {
         addClass("package com.fasterxml.jackson.annotation; public @interface JsonProperty { String value(); }");
@@ -37,8 +41,8 @@ public class JavaClassJsonConverterTest extends BasePlatformTestCase {
 
         String example = convert(psiClass, JsonOutputFormat.EXAMPLE);
         assertTrue(example.indexOf("\"id\"") < example.indexOf("\"login_name\""));
-        assertTrue(example.contains("\"login_name\": \"zhangsan\", // 登录名 (String)"));
-        assertTrue(example.contains("\"phone\": \"13800138000\", // 手机号 (String)"));
+        assertTrue(example, example.contains("\"login_name\": \"zhangsan\", // 登录名 (String)"));
+        assertTrue(example, example.contains("\"phone\": \"13800138000\" // 手机号 (String)"));
         assertFalse(example.contains("secret"));
         assertFalse(example.contains("session"));
         assertFalse(example.contains("token"));
@@ -64,7 +68,7 @@ public class JavaClassJsonConverterTest extends BasePlatformTestCase {
         String json = convert(psiClass, JsonOutputFormat.DETAILED);
         assertTrue(json.contains("\"classPath\": \"sample.Department\""));
         assertTrue(json.contains("\"departments\": {"));
-        assertTrue(json.contains("\"value\": ["));
+        assertTrue(json, json.contains("\"value\": ["));
         assertTrue(json.contains("循环引用，已截断"));
 
         PsiClass empty = (PsiClass) addClass("package sample; public class Empty { static int value; }");

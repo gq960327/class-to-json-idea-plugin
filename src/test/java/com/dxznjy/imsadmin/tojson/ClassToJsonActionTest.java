@@ -2,9 +2,9 @@ package com.dxznjy.imsadmin.tojson;
 
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.CommonDataKeys;
+import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.actionSystem.impl.SimpleDataContext;
-import com.intellij.testFramework.TestActionEvent;
 
 public class ClassToJsonActionTest extends com.intellij.testFramework.fixtures.BasePlatformTestCase {
     public void testClassNameAndFieldNameButNotMethodName() {
@@ -36,11 +36,13 @@ public class ClassToJsonActionTest extends com.intellij.testFramework.fixtures.B
         myFixture.getEditor().getCaretModel().moveToOffset(offset + 1);
         Presentation presentation = new Presentation();
         ToJsonAction action = new ToJsonAction();
-        AnActionEvent event = new TestActionEvent(SimpleDataContext.builder()
+        DataContext context = SimpleDataContext.builder()
                 .add(CommonDataKeys.PROJECT, getProject())
                 .add(CommonDataKeys.EDITOR, myFixture.getEditor())
                 .add(CommonDataKeys.PSI_FILE, myFixture.getFile())
-                .build(), action);
+                .build();
+        AnActionEvent event = new AnActionEvent(null, context, "EditorPopupMenu",
+                presentation, com.intellij.openapi.actionSystem.ActionManager.getInstance(), 0);
         action.update(event);
         return presentation;
     }

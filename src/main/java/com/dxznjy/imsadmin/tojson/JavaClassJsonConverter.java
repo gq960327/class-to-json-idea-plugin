@@ -44,6 +44,7 @@ final class JavaClassJsonConverter {
         if (fields.isEmpty()) {
             throw new ConversionException(psiClass.getName() + " 没有可转换的实例字段，未修改剪贴板");
         }
+        recursionStack.push(psiClass.getQualifiedName());
         Object fieldsNode = objectFields(fields, 0);
         LinkedHashMap<String, Object> root = new LinkedHashMap<>();
         root.put("className", psiClass.getName());
@@ -79,11 +80,11 @@ final class JavaClassJsonConverter {
             PsiType componentType = ((PsiArrayType) type).getComponentType();
             value = explicit == null ? truncatedListOf(sampleForType(componentType, depth + 1, field))
                     : ExampleValues.parse(explicit, type);
-        } else if (isCollection(psiClass)) {
+        } else if (isCollection(type)) {
             PsiType elementType = firstTypeArgument(type);
             value = explicit == null ? truncatedListOf(sampleForType(elementType, depth + 1, field))
                     : ExampleValues.parse(explicit, type);
-        } else if (isMap(psiClass)) {
+        } else if (isMap(type)) {
             LinkedHashMap<String, Object> map = new LinkedHashMap<>();
             PsiType[] parameters = type instanceof PsiClassType
                     ? ((PsiClassType) type).getParameters() : PsiType.EMPTY_ARRAY;
@@ -114,10 +115,10 @@ final class JavaClassJsonConverter {
             return truncatedListOf(sampleForType(((PsiArrayType) type).getComponentType(), depth, sourceField));
         }
         PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(type);
-        if (isCollection(psiClass)) {
+        if (isCollection(type)) {
             return truncatedListOf(sampleForType(firstTypeArgument(type), depth, sourceField));
         }
-        if (isMap(psiClass)) {
+        if (isMap(type)) {
             return new LinkedHashMap<String, Object>();
         }
         if (isCustomClass(psiClass)) {
@@ -282,8 +283,37 @@ final class JavaClassJsonConverter {
         return psiClass != null && InheritanceUtil.isInheritor(psiClass, "java.util.Collection");
     }
 
+    private boolean isCollection(PsiType type) {
+        PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(type);
+        if (isCollection(psiClass)) {
+            return true;
+        }
+        String name = type.getCanonicalText();
+        int generic = name.indexOf('<');
+        if (generic >= 0) {
+            name = name.substring(0, generic);
+        }
+        return Set.of("java.util.Collection", "java.util.List", "java.util.ArrayList",
+                "java.util.Set", "java.util.HashSet", "java.util.LinkedHashSet",
+                "java.util.LinkedList", "java.util.Vector", "java.util.Queue", "java.util.Deque").contains(name);
+    }
+
     private boolean isMap(PsiClass psiClass) {
         return psiClass != null && InheritanceUtil.isInheritor(psiClass, "java.util.Map");
+    }
+
+    private boolean isMap(PsiType type) {
+        PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(type);
+        if (isMap(psiClass)) {
+            return true;
+        }
+        String name = type.getCanonicalText();
+        int generic = name.indexOf('<');
+        if (generic >= 0) {
+            name = name.substring(0, generic);
+        }
+        return Set.of("java.util.Map", "java.util.HashMap", "java.util.LinkedHashMap",
+                "java.util.TreeMap", "java.util.concurrent.ConcurrentHashMap").contains(name);
     }
 
     private PsiType firstTypeArgument(PsiType type) {

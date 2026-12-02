@@ -1,3 +1,4 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 
 plugins {
@@ -38,12 +39,21 @@ intellijPlatform {
         vendor {
             name = "imsadmin"
         }
-        description = "Copy Java class fields as example JSONC or detailed JSON."
+        description = """
+            Copy Java class fields as example JSONC or detailed JSON from the editor context menu.
+            Supports inherited fields, JavaDoc and Swagger metadata, nested project classes,
+            collection examples, and cycle or depth truncation. Results are copied to the clipboard.
+        """.trimIndent()
         ideaVersion {
             sinceBuild = "233"
         }
     }
     instrumentCode = false
+    pluginVerification {
+        ides {
+            ide(IntelliJPlatformType.IntellijIdeaCommunity, "2023.3")
+        }
+    }
 }
 
 tasks {
