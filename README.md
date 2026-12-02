@@ -43,7 +43,7 @@ private Long userId;
 ./gradlew test buildPlugin
 ```
 
-插件 ZIP 位于 `build/distributions/class-to-json-idea-plugin-1.0.0.zip`。在 IDEA 中选择 **Settings → Plugins → Install Plugin from Disk** 安装。
+插件 ZIP 位于 `build/distributions/class-to-json-idea-plugin-1.0.1.zip`。在 IDEA 中选择 **Settings → Plugins → Install Plugin from Disk** 安装。
 
 兼容 IntelliJ IDEA Community / Ultimate 2023.3 及以上版本。`runIde` 可启动沙箱 IDE：
 
