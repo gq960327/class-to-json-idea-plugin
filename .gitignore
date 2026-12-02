@@ -1,0 +1,7 @@
+# IDE and build output
+.gradle/
+.intellijPlatform/
+build/
+out/
+.idea/
+*.iml

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<idea-plugin>
+    <id>com.dxznjy.imsadmin.class-to-json</id>
+    <name>Class to JSON</name>
+    <vendor>imsadmin</vendor>
+    <description>Copy Java class fields as example JSONC or detailed JSON.</description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <notificationGroup id="Class to JSON" displayType="BALLOON" isLogByDefault="true"/>
+    </extensions>
+
+    <actions>
+        <action id="ClassToJson.Example" class="com.dxznjy.imsadmin.tojson.ToJsonAction"
+                text="To JSON" description="Copy example values and field comments as JSONC">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+        <action id="ClassToJson.Detailed" class="com.dxznjy.imsadmin.tojson.ToDetailedJsonAction"
+                text="To JSON (Detailed)" description="Copy field values and descriptions as JSON">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
