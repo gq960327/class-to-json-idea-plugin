@@ -91,6 +91,42 @@ public class JavaClassJsonConverterTest extends JavaCodeInsightFixtureTestCase {
         assertFalse(json.contains("\"Node5\""));
     }
 
+    public void testEnumExampleAndDetailedFormats() {
+        PsiClass psiClass = (PsiClass) addClass("""
+                package sample;
+                /** 订单来源说明 */
+                public enum OrderSource {
+                    INSTITUTION_SHOP(1, "机构店铺"),
+                    ZHENXUAN(2, "甄选");
+                    private final Integer code;
+                    private final String name;
+                    OrderSource(Integer code, String name) { this.code = code; this.name = name; }
+                }
+                """);
+
+        String example = convert(psiClass, JsonOutputFormat.EXAMPLE);
+        assertTrue(example, example.contains("\"value\": 1"));
+        assertTrue(example, example.contains("\"label\": \"机构店铺\""));
+        assertFalse(example.contains("INSTITUTION_SHOP"));
+
+        String detailed = convert(psiClass, JsonOutputFormat.DETAILED);
+        assertTrue(detailed, detailed.contains("\"enumType\": \"sample.OrderSource\""));
+        assertTrue(detailed, detailed.contains("\"description\": \"订单来源说明\""));
+        assertTrue(detailed, detailed.contains("\"key\": \"INSTITUTION_SHOP\""));
+        assertTrue(detailed, detailed.contains("\"code\": 1"));
+        assertTrue(detailed, detailed.contains("\"name\": \"机构店铺\""));
+    }
+
+    public void testEnumWithoutFieldsUsesConstantNames() {
+        PsiClass psiClass = (PsiClass) addClass("package sample; public enum Status { ACTIVE, INACTIVE }");
+        String example = convert(psiClass, JsonOutputFormat.EXAMPLE);
+        assertTrue(example, example.contains("\"value\": \"ACTIVE\""));
+        assertTrue(example, example.contains("\"label\": \"ACTIVE\""));
+
+        String detailed = convert(psiClass, JsonOutputFormat.DETAILED);
+        assertTrue(detailed, detailed.contains("\"key\": \"ACTIVE\""));
+    }
+
     private String convert(PsiClass psiClass, JsonOutputFormat format) {
         return new JavaClassJsonConverter(new EmptyProgressIndicator()).convert(psiClass, format);
     }

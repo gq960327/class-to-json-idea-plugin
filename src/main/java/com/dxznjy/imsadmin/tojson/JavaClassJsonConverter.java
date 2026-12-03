@@ -9,6 +9,9 @@ import com.intellij.psi.PsiArrayType;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiClassType;
 import com.intellij.psi.PsiField;
+import com.intellij.psi.PsiEnumConstant;
+import com.intellij.psi.PsiExpression;
+import com.intellij.psi.PsiLiteralExpression;
 import com.intellij.psi.PsiMethod;
 import com.intellij.psi.PsiModifier;
 import com.intellij.psi.PsiModifierListOwner;
@@ -40,6 +43,9 @@ final class JavaClassJsonConverter {
 
     String convert(PsiClass psiClass, JsonOutputFormat format) throws ConversionException {
         indicator.checkCanceled();
+        if (psiClass.isEnum()) {
+            return convertEnum(psiClass, format);
+        }
         List<PsiField> fields = collectFields(psiClass);
         if (fields.isEmpty()) {
             throw new ConversionException(psiClass.getName() + " 没有可转换的实例字段，未修改剪贴板");
@@ -51,6 +57,67 @@ final class JavaClassJsonConverter {
         root.put("classPath", psiClass.getQualifiedName());
         root.put("fields", fieldsNode);
         return new JsonWriter(format).write(root);
+    }
+
+    private String convertEnum(PsiClass psiClass, JsonOutputFormat format) {
+        List<PsiField> fields = new ArrayList<>();
+        for (PsiField field : psiClass.getFields()) {
+            if (!(field instanceof PsiEnumConstant) && !field.hasModifierProperty(PsiModifier.STATIC)) {
+                fields.add(field);
+            }
+        }
+
+        List<Object> values = new ArrayList<>();
+        for (PsiField field : psiClass.getFields()) {
+            if (!(field instanceof PsiEnumConstant)) {
+                continue;
+            }
+            indicator.checkCanceled();
+            PsiEnumConstant constant = (PsiEnumConstant) field;
+            PsiExpression[] arguments = constant.getArgumentList() == null
+                    ? new PsiExpression[0] : constant.getArgumentList().getExpressions();
+            if (format == JsonOutputFormat.EXAMPLE) {
+                LinkedHashMap<String, Object> item = new LinkedHashMap<>();
+                Object value = fields.isEmpty() ? constant.getName()
+                        : enumArgument(arguments, 0, constant.getName());
+                Object label = fields.size() > 1 ? enumArgument(arguments, 1, constant.getName())
+                        : constant.getName();
+                item.put("value", value);
+                item.put("label", label);
+                values.add(item);
+            } else {
+                LinkedHashMap<String, Object> item = new LinkedHashMap<>();
+                item.put("key", constant.getName());
+                for (int i = 0; i < fields.size(); i++) {
+                    item.put(fields.get(i).getName(), enumArgument(arguments, i, null));
+                }
+                values.add(item);
+            }
+        }
+
+        if (format == JsonOutputFormat.EXAMPLE) {
+            return new JsonWriter(format).write(values);
+        }
+        LinkedHashMap<String, Object> root = new LinkedHashMap<>();
+        root.put("enumType", psiClass.getQualifiedName());
+        root.put("description", psiClass.getDocComment() == null ? ""
+                : JavadocMetadata.description(psiClass.getDocComment().getText()));
+        root.put("values", values);
+        return new JsonWriter(format).write(root);
+    }
+
+    private Object enumArgument(PsiExpression[] arguments, int index, Object fallback) {
+        if (index >= arguments.length) {
+            return fallback;
+        }
+        PsiExpression expression = arguments[index];
+        if (expression instanceof PsiLiteralExpression) {
+            Object value = ((PsiLiteralExpression) expression).getValue();
+            if (value != null) {
+                return value;
+            }
+        }
+        return expression.getText();
     }
 
     private Object objectFields(List<PsiField> fields, int depth) {

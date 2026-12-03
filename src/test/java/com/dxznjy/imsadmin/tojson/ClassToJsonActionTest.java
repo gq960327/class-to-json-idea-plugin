@@ -21,9 +21,9 @@ public class ClassToJsonActionTest extends com.intellij.testFramework.fixtures.B
         assertFalse(updateAt("local").isVisible());
     }
 
-    public void testUnsupportedTypesAreHidden() {
+    public void testEnumsAreSupportedButOtherUnsupportedTypesAreHidden() {
         myFixture.configureByText("Example.java", "public enum Example { A }");
-        assertFalse(updateAt("Example").isVisible());
+        assertTrue(updateAt("Example").isVisible());
         myFixture.configureByText("Record.java", "public record Record(String name) {}");
         assertFalse(updateAt("Record").isVisible());
         myFixture.configureByText("Contract.java", "public interface Contract {}");

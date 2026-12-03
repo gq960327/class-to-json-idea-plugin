@@ -88,7 +88,7 @@ abstract class AbstractClassToJsonAction extends AnAction {
 
     private java.util.Optional<PsiClass> supportedClass(@Nullable PsiClass psiClass) {
         if (psiClass == null || psiClass.getQualifiedName() == null
-                || psiClass.isInterface() || psiClass.isEnum() || psiClass.isAnnotationType()
+                || psiClass.isInterface() || psiClass.isAnnotationType()
                 || psiClass instanceof com.intellij.psi.PsiAnonymousClass
                 || PsiUtil.isLocalOrAnonymousClass(psiClass) || psiClass.isRecord()) {
             return java.util.Optional.empty();
