@@ -1,17 +1,49 @@
 # Class to JSON
 
-IntelliJ IDEA 插件：将 Java 普通类转换为示例 JSONC 或详细 JSON，自动复制到剪贴板。
+IntelliJ IDEA 插件：将 Java 普通类或枚举转换为 JSON，并自动复制到剪贴板。
+
+## 安装
+
+从 [GitHub Releases](https://github.com/gq960327/class-to-json-idea-plugin/releases) 下载插件 ZIP（枚举支持从 **v1.0.3** 起提供）。在 IDEA 中打开 **设置 → 插件 → ⚙ → 从磁盘安装插件**，直接选择 ZIP，无需解压；按提示重启 IDEA。
 
 ## 使用
 
-在**项目源码**的 Java 类声明名或字段声明名上右键：
+在 IDEA **编辑器**中打开项目源码，右键点击 Java 类名、枚举名或字段声明名（不是左侧项目树中的文件）。
 
-- **To JSON**：生成带行尾注释的 JSONC，字段直接显示示例值。
-- **To JSON (Detailed)**：生成严格 JSON，字段显示 `value` 和 `description`。
+| 菜单项 | 普通类 | 枚举 |
+| --- | --- | --- |
+| **To JSON** | 带行尾注释的 JSONC，字段直接显示示例值 | 严格 JSON 数组，保留原始实例字段名 |
+| **To JSON (Detailed)** | 严格 JSON，每个字段包含 `value` 和 `description` | 严格 JSON 对象，包含枚举类型、描述、常量名和原始实例字段 |
 
-成功后在编辑器右上角显示 2 秒气泡。通知中心的 `Class to JSON` 条目提供“查看完整结果”，可以查看和再次复制。失败不修改剪贴板。
+转换成功后，可在通知中心的 `Class to JSON` 条目中选择“查看完整结果”并再次复制。转换失败不会修改剪贴板。
 
-## 映射规则
+## 枚举输出示例
+
+以下示例使用 `sample.OrderSourceEnum` 的常量 `INSTITUTION_SHOP(1, "机构店铺")`，枚举的实例字段依次是 `code` 和 `name`。
+
+**To JSON**：
+
+```json
+[
+    { "code": 1, "name": "机构店铺" }
+]
+```
+
+**To JSON (Detailed)**：
+
+```json
+{
+    "enumType": "sample.OrderSourceEnum",
+    "description": "订单来源",
+    "values": [
+        { "key": "INSTITUTION_SHOP", "code": 1, "name": "机构店铺" }
+    ]
+}
+```
+
+枚举常量按源码顺序输出。每个常量的构造参数按位置与声明的实例字段对应，不包含静态字段。详细版的 `description` 取自枚举的 JavaDoc 正文，没有说明时为空字符串。对于没有实例字段的枚举，简化版的 `value` 和 `label` 均为常量名，详细版的每项仅包含 `key`。
+
+## 普通类映射规则
 
 - 输出根节点：`className`、完整类路径 `classPath`、字段对象 `fields`。
 - 父类字段在前，子类字段在后；字段按源码顺序排列，重名时保留先出现的字段。
@@ -23,7 +55,8 @@ IntelliJ IDEA 插件：将 Java 普通类转换为示例 JSONC 或详细 JSON，
 - 自定义对象递归展开为带 `className`、`classPath`、`fields` 的对象；集合输出单个示例元素。
 - 仅递归项目源码中的自定义类，第三方/JDK 对象按类型默认值处理，不展开其内部实现。
 - 最大深度为 5，循环引用或深度超限输出 `null` 和截断原因。
-- 仅支持 Java 普通类，不支持 Kotlin、接口、枚举、注解、record、匿名类和局部类。
+
+不支持 Kotlin、Java 接口、注解类型、record、匿名类和局部类。
 
 JavaDoc 示例写法：
 
@@ -43,7 +76,7 @@ private Long userId;
 ./gradlew test buildPlugin
 ```
 
-插件 ZIP 位于 `build/distributions/class-to-json-idea-plugin-1.0.1.zip`。在 IDEA 中选择 **Settings → Plugins → Install Plugin from Disk** 安装。
+插件 ZIP 位于 `build/distributions/`，文件名为 `class-to-json-idea-plugin-<版本>.zip`。
 
 兼容 IntelliJ IDEA Community / Ultimate 2023.3 及以上版本。`runIde` 可启动沙箱 IDE：
 
