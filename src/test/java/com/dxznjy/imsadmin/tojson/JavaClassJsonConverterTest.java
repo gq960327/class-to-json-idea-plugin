@@ -104,10 +104,18 @@ public class JavaClassJsonConverterTest extends JavaCodeInsightFixtureTestCase {
                 }
                 """);
 
-        String example = convert(psiClass, JsonOutputFormat.EXAMPLE);
-        assertTrue(example, example.contains("\"value\": 1"));
-        assertTrue(example, example.contains("\"label\": \"机构店铺\""));
-        assertFalse(example.contains("INSTITUTION_SHOP"));
+        assertEquals("""
+                [
+                    {
+                        "code": 1,
+                        "name": "机构店铺"
+                    },
+                    {
+                        "code": 2,
+                        "name": "甄选"
+                    }
+                ]
+                """, convert(psiClass, JsonOutputFormat.EXAMPLE));
 
         String detailed = convert(psiClass, JsonOutputFormat.DETAILED);
         assertTrue(detailed, detailed.contains("\"enumType\": \"sample.OrderSource\""));
@@ -115,6 +123,34 @@ public class JavaClassJsonConverterTest extends JavaCodeInsightFixtureTestCase {
         assertTrue(detailed, detailed.contains("\"key\": \"INSTITUTION_SHOP\""));
         assertTrue(detailed, detailed.contains("\"code\": 1"));
         assertTrue(detailed, detailed.contains("\"name\": \"机构店铺\""));
+    }
+
+    public void testEnumExamplePreservesAllDeclaredInstanceFieldNames() {
+        PsiClass psiClass = addClass("""
+                package sample;
+                public enum Option {
+                    ON(42, "开", true);
+                    private static final int VERSION = 1;
+                    private final int id;
+                    private final String text;
+                    private final boolean enabled;
+                    Option(int id, String text, boolean enabled) {
+                        this.id = id;
+                        this.text = text;
+                        this.enabled = enabled;
+                    }
+                }
+                """);
+
+        assertEquals("""
+                [
+                    {
+                        "id": 42,
+                        "text": "开",
+                        "enabled": true
+                    }
+                ]
+                """, convert(psiClass, JsonOutputFormat.EXAMPLE));
     }
 
     public void testEnumWithoutFieldsUsesConstantNames() {

@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.dxznjy.imsadmin"
-version = "1.0.2"
+version = "1.0.3"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

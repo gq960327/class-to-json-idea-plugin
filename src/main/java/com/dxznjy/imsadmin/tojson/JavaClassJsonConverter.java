@@ -76,23 +76,17 @@ final class JavaClassJsonConverter {
             PsiEnumConstant constant = (PsiEnumConstant) field;
             PsiExpression[] arguments = constant.getArgumentList() == null
                     ? new PsiExpression[0] : constant.getArgumentList().getExpressions();
-            if (format == JsonOutputFormat.EXAMPLE) {
-                LinkedHashMap<String, Object> item = new LinkedHashMap<>();
-                Object value = fields.isEmpty() ? constant.getName()
-                        : enumArgument(arguments, 0, constant.getName());
-                Object label = fields.size() > 1 ? enumArgument(arguments, 1, constant.getName())
-                        : constant.getName();
-                item.put("value", value);
-                item.put("label", label);
-                values.add(item);
-            } else {
-                LinkedHashMap<String, Object> item = new LinkedHashMap<>();
+            LinkedHashMap<String, Object> item = new LinkedHashMap<>();
+            if (format == JsonOutputFormat.DETAILED) {
                 item.put("key", constant.getName());
-                for (int i = 0; i < fields.size(); i++) {
-                    item.put(fields.get(i).getName(), enumArgument(arguments, i, null));
-                }
-                values.add(item);
+            } else if (fields.isEmpty()) {
+                item.put("value", constant.getName());
+                item.put("label", constant.getName());
             }
+            for (int i = 0; i < fields.size(); i++) {
+                item.put(fields.get(i).getName(), enumArgument(arguments, i));
+            }
+            values.add(item);
         }
 
         if (format == JsonOutputFormat.EXAMPLE) {
@@ -106,9 +100,9 @@ final class JavaClassJsonConverter {
         return new JsonWriter(format).write(root);
     }
 
-    private Object enumArgument(PsiExpression[] arguments, int index, Object fallback) {
+    private Object enumArgument(PsiExpression[] arguments, int index) {
         if (index >= arguments.length) {
-            return fallback;
+            return null;
         }
         PsiExpression expression = arguments[index];
         if (expression instanceof PsiLiteralExpression) {
